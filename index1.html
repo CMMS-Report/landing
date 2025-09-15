@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMMS Report™ - From Spreadsheets to Audit-Ready Reports</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs/lib/anime.iife.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        :root {
+            /* Vibrant, captivating palette */
+            --aurora-1: #ff7eb3;
+            --aurora-2: #ff758c;
+            --aurora-3: #ff6a9d;
+            --aurora-4: #c45ff2;
+            --aurora-5: #845ec2;
+            --aurora-6: #5f27cd;
+
+            /* Dynamic gradients */
+            --primary-gradient: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            --secondary-gradient: linear-gradient(135deg, #00c9ff 0%, #92fe9d 100%);
+            --accent-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --aurora-gradient: linear-gradient(135deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-4), var(--aurora-5), var(--aurora-6));
+
+            /* High contrast neutrals */
+            --dark-bg: #0a0a0a;
+            --light-bg: #ffffff;
+            --surface: rgba(255, 255, 255, 0.95);
+            --surface-dark: rgba(10, 10, 10, 0.95);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-light: #6a6a6a;
+            --text-white: #ffffff;
+
+            /* Dramatic shadows */
+            --shadow-sm: 0 2px 4px rgba(255, 8, 68, 0.1);
+            --shadow-md: 0 8px 16px rgba(255, 8, 68, 0.15);
+            --shadow-lg: 0 16px 32px rgba(255, 8, 68, 0.2);
+            --shadow-xl: 0 32px 64px rgba(255, 8, 68, 0.25);
+            --glass-shadow: 0 16px 40px rgba(255, 8, 68, 0.2);
+
+            /* Bold radius */
+            --border-radius: 32px;
+            --border-radius-sm: 16px;
+            --border-radius-lg: 48px;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            background-image: radial-gradient(circle at 5% 5%, var(--aurora-1) 0%, transparent 35%),
+                              radial-gradient(circle at 95% 95%, var(--aurora-4) 0%, transparent 35%),
+                              radial-gradient(circle at 50% 50%, var(--aurora-2) 0%, transparent 35%);
+            background-attachment: fixed;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        .gradient-text-secondary {
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hover-lift {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hover-lift:hover {
+            box-shadow: var(--shadow-xl);
+        }
+
+        .glass-effect {
+            background: var(--surface);
+            backdrop-filter: blur(32px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: var(--glass-shadow);
+            border-radius: var(--border-radius);
+        }
+
+        .report-card {
+            background: var(--surface);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .report-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .report-card:hover::before {
+            opacity: 0;
+        }
+
+        .pricing-card {
+            background: linear-gradient(135deg, #5a7df9 0%, #3a5af0 100%);
+            border-radius: var(--border-radius-lg);
+            padding: 2.75rem 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            color: var(--text-white);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(28px);
+        }
+
+        .pricing-card::before {
+            content: none;
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.75rem;
+            background: var(--primary-gradient);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.4s ease;
+        }
+
+        .feature-icon:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .check-icon {
+            color: #2e7d32;
+            filter: drop-shadow(0 4px 6px rgba(46, 125, 50, 0.3));
+        }
+
+        .lock-icon {
+            color: #c62828;
+            filter: drop-shadow(0 4px 6px rgba(198, 40, 40, 0.3));
+        }
+
+        .add-on-icon {
+            color: #ef6c00;
+            filter: drop-shadow(0 4px 6px rgba(239, 108, 0, 0.3));
+        }
+
+        .hero-animation {
+            background: linear-gradient(135deg, #4f7df9 0%, #3a5af0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-animation::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(161, 196, 253, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(253, 160, 133, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(194, 233, 251, 0.2) 0%, transparent 50%);
+        }
+
+        .floating {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        .data-flow {
+            position: absolute;
+            top: -52px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 14px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            z-index: 20;
+        }
+
+        .data-flow .icon {
+            width: 18px;
+            height: 18px;
+            opacity: 0.9;
+        }
+
+        .data-flow .arrow {
+            opacity: 1;
+        }
+
+        .insight-icons {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .insight-icon {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .insight-icon:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: none;
+        }
+
+        .insight-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .glow-effect {
+            filter: none;
+        }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            color: white;
+            padding: 0.95rem 2rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 700;
+            transition: all 0.35s ease;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            font-size: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .btn-primary:hover {
+            box-shadow: var(--shadow-lg);
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 0.95rem 2rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            transition: all 0.35s ease;
+            backdrop-filter: blur(12px);
+            font-size: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .grid-pattern {
+            background-image: 
+                linear-gradient(rgba(79, 126, 249, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(161, 180, 253, 0.05) 1px, transparent 1px);
+            background-size: 72px 72px;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .pulse-animation {
+            opacity: 1;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 1.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 48px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            padding-top: 9px;
+        }
+
+        .scroll-indicator::before {
+            content: '';
+            width: 3px;
+            height: 11px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 2px;
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full glass-effect z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center">
+                    <span class="text-3xl font-black gradient-text tracking-tight">CMMS Report™</span>
+                </div>
+                <div class="hidden md:flex space-x-12">
+                    <a href="#features" class="text-gray-800 hover:text-indigo-600 transition-all duration-300 font-medium hover:scale-105">Features</a>
+                    <a href="#reports" class="text-gray-800 hover:text-indigo-600 transition-all duration-300 font-medium hover:scale-105">Reports</a>
+                    <a href="#pricing" class="text-gray-800 hover:text-indigo-600 transition-all duration-300 font-medium hover:scale-105">Pricing</a>
+                    <a href="#dashboard" class="text-gray-800 hover:text-indigo-600 transition-all duration-300 font-medium hover:scale-105">Dashboard</a>
+                </div>
+                <button class="btn-primary glow-effect hover:scale-105 transition-transform duration-300">
+                    Get Started
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden hero-animation">
+        <div class="absolute inset-0 grid-pattern"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-pink-500/30 via-purple-600/40 to-indigo-700/30"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h1 class="section-title text-white mb-8">
+                        Turn <span class="text-yellow-300">chaotic spreadsheets</span> into <span class="gradient-text">boardroom-grade reports</span> before your coffee gets cold.
+                    </h1>
+                    <p class="text-xl text-gray-200 mb-12 leading-relaxed opacity-90">
+                        Drag, drop, done. In 90 seconds your CMMS data becomes a compliance-sealed, investor-ready masterpiece—automatically delivered to every stakeholder. Zero formatting, zero headaches, 100% audit pass rate.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-6">
+                        <button class="btn-primary text-lg px-10 py-5 hover-lift glow-effect" style="background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);">
+                            <span class="flex items-center">
+                                Generate My First Report
+                                <i data-feather="arrow-right" class="w-6 h-6 ml-3"></i>
+                            </span>
+                        </button>
+                        <button class="btn-secondary text-lg px-10 py-5 hover-lift">
+                            <span class="flex items-center">
+                                See Live Demo
+                                <i data-feather="play" class="w-5 h-5 ml-3"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="relative z-10">
+                        <div class="rounded-3xl shadow-2xl w-full h-96 bg-gradient-to-br from-pink-50/20 via-purple-50/20 to-indigo-50/20 backdrop-blur-xl border-2 border-white/30 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="relative">
+                                    <div class="absolute -top-12 left-1/2 transform -translate-x-1/2">
+                                        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-4 border border-white/20">
+                                            <div class="flex items-center space-x-2 text-white">
+                                                <i data-feather="file-text" class="w-5 h-5"></i>
+                                                <span class="text-sm font-mono">Excel Data</span>
+                                                <i data-feather="arrow-right" class="w-4 h-4 mx-2 pulse-animation"></i>
+                                                <i data-feather="zap" class="w-5 h-5 text-yellow-300"></i>
+                                                <i data-feather="arrow-right" class="w-4 h-4 mx-2 pulse-animation"></i>
+                                                <i data-feather="bar-chart-2" class="w-5 h-5 text-green-300"></i>
+                                                <span class="text-sm font-mono ml-2">Insights</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <i data-feather="bar-chart-2" class="w-32 h-32 text-white opacity-90 mb-6 glow-effect"></i>
+                                    <p class="text-white font-medium text-lg opacity-80">Excel In → Insights Out</p>
+                                    <div class="mt-6 flex justify-center space-x-4">
+                                        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-3 border border-white/20">
+                                            <i data-feather="check-circle" class="w-6 h-6 text-green-300"></i>
+                                        </div>
+                                        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-3 border border-white/20">
+                                            <i data-feather="trending-up" class="w-6 h-6 text-blue-300"></i>
+                                        </div>
+                                        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-3 border border-white/20">
+                                            <i data-feather="award" class="w-6 h-6 text-yellow-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -inset-4 bg-gradient-to-tr from-indigo-600/30 to-purple-600/30 rounded-3xl blur-xl"></div>
+                    </div>
+                    <div class="absolute -bottom-20 -right-20 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl opacity-20"></div>
+                    <div class="absolute -top-20 -left-20 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl opacity-20"></div>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500 rounded-full filter blur-3xl opacity-15"></div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="features" class="py-32 bg-gradient-to-b from-white/50 to-gray-50/50 relative overflow-hidden backdrop-blur-sm">
+        <div class="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-r from-indigo-600/5 to-purple-600/5"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-24">
+                <h2 class="section-title text-gray-900 mb-6">How It Works</h2>
+                <p class="section-subtitle">Simple as 1-2-3. No technical skills required.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-16">
+                <div class="text-center">
+                    <div class="feature-icon hover-lift">
+                        <i data-feather="upload" class="w-10 h-10 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Drag, drop, delight</h3>
+                    <p class="text-gray-600 text-lg">Toss in any Excel, CSV, or CMMS export—our AI data-wizard instantly spots anomalies, fixes formats, and prepares KPI gold.</p>
+                </div>
+                <div class="text-center">
+                    <div class="feature-icon hover-lift">
+                        <i data-feather="cpu" class="w-10 h-10 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">AI writes your victory speech</h3>
+                    <p class="text-gray-600 text-lg">Watch algorithms crunch MTBF, MTTR, cost drivers, and risk hotspots—then package them into stories executives brag about.</p>
+                </div>
+                <div class="text-center">
+                    <div class="feature-icon hover-lift">
+                        <i data-feather="mail" class="w-10 h-10 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Inbox fireworks</h3>
+                    <p class="text-gray-600 text-lg">Before you refresh email, a compliance-sealed PDF, interactive dashboard, and mobile-friendly summary land in every stakeholder's inbox.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Report Catalog -->
+    <section id="reports" class="py-20 bg-white/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">20+ Ready-to-Use Report Types</h2>
+                <p class="text-xl text-gray-600">From KPIs to compliance audit packs, CMMS Report™ delivers exactly what your team needs.</p>
+            </div>
+            
+            <!-- Core KPI Reports -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-900 mb-6">Core KPI Reports—performance on steroids</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">KPI Summary</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Starter</span>
+                        </div>
+                        <p class="text-sm text-gray-600">MTBF, MTTR, backlog, costs</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Preventive vs Reactive</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">% planned vs unplanned</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Work Order Completion & Aging</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Starter</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Stuck jobs by site/assignee</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Asset Downtime & Reliability</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Mean downtime per asset</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Maintenance Cost Breakdown</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Labor, materials, contractors</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Reports -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-900 mb-6">Compliance armor—audit without anxiety</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">ISO 9001 Pack</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Quality management compliance</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">OSHA Safety Report</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Safety compliance documentation</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">HTM Healthcare Compliance Pack (NHS)</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Enterprise</span>
+                        </div>
+                        <p class="text-sm text-gray-600">NHS compliance pack</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">GMP / Pharma Compliance Pack</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Enterprise</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Pharmaceutical compliance</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Food Safety / HACCP Pack</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Food safety compliance</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Executive Reports -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-900 mb-6">Executive brilliance—boardroom storytelling</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Executive/Board Pack</h4>
+                            <span class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded">💲 PAYG / 🟢 Growth+</span>
+                        </div>
+                        <p class="text-sm text-gray-600">AI narrative + visuals</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Budget Variance & Forecasting</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Financial performance tracking</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">SLA / Contractor Performance</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Service level monitoring</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Energy & Utilities Consumption</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Energy efficiency tracking</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Asset Replacement Forecast</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Enterprise</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Future asset planning</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operational Reports -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold text-gray-900 mb-6">Operational mastery—workforce optimization</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Technician Productivity & Performance</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Individual performance metrics</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Shift & Team Utilization</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Growth</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Team efficiency analysis</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Training & Certification Tracker</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Skills compliance monitoring</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Spare Parts & Inventory Movement</h4>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🟢 Starter</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Inventory optimization</p>
+                    </div>
+                    <div class="report-card p-6 rounded-xl hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-semibold text-gray-900">Vendor/Supplier Reliability Scorecard</h4>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">💎 Add-On</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Supplier performance tracking</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-20 bg-gray-50/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Flexible Pricing for Every Need</h2>
+                <p class="text-xl text-gray-600">Choose between pay-as-you-go or monthly subscriptions.</p>
+            </div>
+
+            <!-- Pay-As-You-Go -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-semibold text-gray-900 mb-8 text-center">Lightning Deals—pay only when the board is watching</h3>
+                <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                    <div class="bg-gray-50 p-8 rounded-xl text-center hover-lift">
+                        <h4 class="text-xl font-semibold text-gray-900 mb-2">KPI Flash Report</h4>
+                        <p class="text-3xl font-bold text-indigo-600 mb-4">$199</p>
+                        <p class="text-gray-600">Executive snapshot—delivered in 90 seconds</p>
+                    </div>
+                    <div class="bg-gray-50 p-8 rounded-xl text-center hover-lift border-2 border-indigo-500 relative">
+                        <span class="absolute -top-3 bg-indigo-500 text-white text-xs px-3 py-1 rounded-full">Most Popular</span>
+                        <h4 class="text-xl font-semibold text-gray-900 mb-2">Audit Armor Pack</h4>
+                        <p class="text-3xl font-bold text-indigo-600 mb-4">$399</p>
+                        <p class="text-gray-600">Compliance-sealed, inspector-ready dossier</p>
+                    </div>
+                    <div class="bg-gray-50 p-8 rounded-xl text-center hover-lift">
+                        <h4 class="text-xl font-semibold text-gray-900 mb-2">Board Brilliance Pack</h4>
+                        <p class="text-3xl font-bold text-indigo-600 mb-4">$799</p>
+                        <p class="text-gray-600">C-suite narrative with AI-generated strategic foresight</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscriptions -->
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-900 mb-8 text-center">Unlimited Subscriptions—unleash continuous insight</h3>
+                <div class="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div class="pricing-card text-white p-8 rounded-xl hover-lift">
+                        <h4 class="text-2xl font-bold mb-4">Starter</h4>
+                        <p class="text-4xl font-bold mb-6">$799<span class="text-lg font-normal">/month</span></p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 5 hyper-fast scheduled reports</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 1 compliance pack (swap monthly)</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Up to 10 recipients with role filters</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Email delivery + Slack alerts</li>
+                        </ul>
+                        <button class="w-full bg-white text-indigo-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            Launch 14-Day Trial
+                        </button>
+                    </div>
+                    
+                    <div class="pricing-card text-white p-8 rounded-xl hover-lift transform scale-105">
+                        <h4 class="text-2xl font-bold mb-4">Growth</h4>
+                        <p class="text-4xl font-bold mb-6">$1,999<span class="text-lg font-normal">/month</span></p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Unlimited on-demand reports</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 3 compliance packs (mix & match)</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Interactive dashboard + REST API</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 1-hour priority response SLA</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Zapier + Teams + Webhook integrations</li>
+                        </ul>
+                        <button class="w-full bg-white text-indigo-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            Scale My Operations
+                        </button>
+                    </div>
+                    
+                    <div class="pricing-card text-white p-8 rounded-xl hover-lift">
+                        <h4 class="text-2xl font-bold mb-4">Enterprise</h4>
+                        <p class="text-4xl font-bold mb-6">$4,999+<span class="text-lg font-normal">/month</span></p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Planet-scale everything</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 20+ sector templates (NHS, FDA, OSHA, CE)</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Fully white-label portal + custom domain</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> Bespoke templates & calculated metrics</li>
+                            <li class="flex items-center"><i data-feather="check" class="w-5 h-5 mr-2"></i> 24/7 dedicated success manager & 30-min SLA</li>
+                        </ul>
+                        <button class="w-full bg-white text-indigo-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            Speak to an Expert
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="py-20 bg-white/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-aos="fade-up">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Feature Comparison</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full bg-white rounded-xl shadow-lg overflow-hidden">
+                    <thead class="bg-indigo-600 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left">Report Type</th>
+                            <th class="px-6 py-4 text-center">Starter</th>
+                            <th class="px-6 py-4 text-center">Growth</th>
+                            <th class="px-6 py-4 text-center">Enterprise</th>
+                            <th class="px-6 py-4 text-center">Add-On</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium">KPI Summary</td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center">-</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium">Preventive vs Reactive</td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center">-</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium">ISO 9001 Pack</td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="star" class="w-5 h-5 add-on-icon mx-auto"></i></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium">HTM Healthcare (NHS)</td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="x-circle" class="w-5 h-5 lock-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center"><i data-feather="check-circle" class="w-5 h-5 check-icon mx-auto"></i></td>
+                            <td class="px-6 py-4 text-center">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview -->
+    <section id="dashboard" class="py-20 bg-white/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Dashboard Sneak Peek</h2>
+                <p class="text-xl text-gray-600">Lightweight dashboard for managing your reports</p>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-8">
+                <div class="grid md:grid-cols-5 gap-4 mb-8">
+                    <button class="bg-white px-4 py-3 rounded-lg shadow-sm hover:shadow-md transition-shadow border-2 border-indigo-500 text-indigo-600 font-medium">
+                        <i data-feather="upload" class="w-4 h-4 inline mr-2"></i>Upload
+                    </button>
+                    <button class="bg-white px-4 py-3 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <i data-feather="users" class="w-4 h-4 inline mr-2"></i>Recipients
+                    </button>
+                    <button class="bg-white px-4 py-3 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <i data-feather="inbox" class="w-4 h-4 inline mr-2"></i>Inbox
+                    </button>
+                    <button class="bg-white px-4 py-3 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <i data-feather="palette" class="w-4 h-4 inline mr-2"></i>Branding
+                    </button>
+                    <button class="bg-white px-4 py-3 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <i data-feather="globe" class="w-4 h-4 inline mr-2"></i>Languages
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
+                        <i data-feather="upload-cloud" class="w-12 h-12 text-gray-400 mx-auto mb-4"></i>
+                        <p class="text-gray-600">Drag and drop your Excel/CSV files here</p>
+                        <p class="text-sm text-gray-500 mt-2">or click to browse</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">What Our Customers Say</h2>
+                <p class="text-xl text-gray-600">Trusted by industry leaders worldwide</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="http://static.photos/people/200x200/1" alt="Customer" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Sarah Johnson</h4>
+                            <p class="text-sm text-gray-600">Healthcare Manager</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 italic">"Audit passed with zero findings. Reporting time cut 80%. It's like having a 24/7 data analyst who never sleeps."</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="http://static.photos/people/200x200/2" alt="Customer" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Mike Chen</h4>
+                            <p class="text-sm text-gray-600">Operations Director</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 italic">"Execs now get board packs in hours, not weeks. The AI narrative writes my quarterly story better than my MBA team."</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="http://static.photos/people/200x200/3" alt="Customer" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Emily Rodriguez</h4>
+                            <p class="text-sm text-gray-600">Compliance Officer</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 italic">"The compliance packs are worth their weight in gold. OSHA inspector said it was the cleanest submission he's seen in 20 years."</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="http://static.photos/people/200x200/4" alt="Customer" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">David Kim</h4>
+                            <p class="text-sm text-gray-600">Plant Manager</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 italic">"Finally, a solution that speaks our language. CMMS Report translates wrench-time into board-time instantly."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="py-20 bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 text-white relative overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-black/20"></div>
+            <div class="absolute top-0 left-0 w-96 h-96 bg-white/10 rounded-full filter blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/10 rounded-full filter blur-3xl"></div>
+        </div>
+        <div class="relative z-10 max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8" data-aos="fade-up">
+            <h2 class="text-4xl lg:text-5xl font-bold mb-6">Fire your spreadsheet monkey. Hire an AI report ninja.</h2>
+            <p class="text-xl mb-8 opacity-90">Join 2,000+ maintenance leaders who replaced weeks of copy-paste drudgery with one-click brilliance. Your first report is free—no credit card, no excuses.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-white text-indigo-600 px-8 py-4 rounded-lg font-bold hover:bg-gray-100 transition-colors hover-lift shadow-lg">
+                    Generate My First Report (Free) →
+                </button>
+                <button class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-indigo-600 transition-colors">
+                    Explore Enterprise Arsenal →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold gradient-text mb-4">CMMS Report™</h3>
+                    <p class="text-gray-400">Transforming maintenance data into actionable insights.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Reports</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">GDPR</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Security</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 CMMS Report™. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // AOS disabled completely to remove all fade-in/fade-out effects
+        // AOS.init({
+        //     duration: 0,
+        //     once: true,
+        //     offset: 0,
+        //     disable: 'mobile, tablet, desktop'
+        // });
+
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll effect to navigation
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg');
+            } else {
+                nav.classList.remove('shadow-lg');
+            }
+        });
+
+        // Remove CTA button scroll animations
+    </script>
+</body>
+</html>
